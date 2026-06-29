@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外勤回報系統</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1769e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="外勤回報">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<style>
+:root{--bg:#061421;--card:#102a44;--ink:#eaf7ff;--mut:#8fb0c6;--line:#2c5d7d;--cyan:#4bdcff;--blue:#1769e0;--green:#0fb981}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,rgba(75,220,255,.22),transparent 28%),radial-gradient(circle at 95% 12%,rgba(23,105,224,.28),transparent 30%),linear-gradient(180deg,#06101b,#0a1a2a 42%,#06101b)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:820px;margin:0 auto;padding:26px 16px 40px;position:relative}
+.hero{padding:24px 18px;border:1px solid rgba(75,220,255,.30);border-radius:26px;background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));box-shadow:0 18px 45px rgba(0,0,0,.35)}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:#0fb98122;color:#cffff1;border:1px solid #0fb98166;font-size:12px;font-weight:900}
+h1{font-size:30px;margin:14px 0 8px;letter-spacing:.8px}
+p{margin:0;color:var(--mut);line-height:1.65}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+a.card{display:block;text-decoration:none;color:var(--ink);border:1px solid rgba(139,222,255,.28);background:#ffffff0b;border-radius:22px;padding:18px;min-height:132px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+a.card b{font-size:22px;display:block;margin-bottom:8px}
+a.card span{font-size:13px;color:var(--mut);line-height:1.55}
+.primary{background:linear-gradient(135deg,#1769e0,#0fb981)!important;border-color:#9af7ff66!important}
+.footer{margin-top:16px;font-size:12px;color:var(--mut);text-align:center}
+.install{margin-top:16px;width:100%;border:0;border-radius:18px;padding:14px;background:#ffffff14;color:#fff;font-weight:950;font-size:15px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <span class="badge">LIVE FIELD REPORT</span>
+    <h1>外勤回報系統</h1>
+    <p>外勤架設完成後可直接回報；承辦端可在彙整頁查詢、修正、匯出 Excel 報表。</p>
+    <div class="grid">
+      <a class="card primary" href="/field-report">
+        <b>填寫回報</b>
+        <span>手機版表單，支援文字匯入、欄位帶入與送出更新。</span>
+      </a>
+      <a class="card" href="/field-summary">
+        <b>回報彙整</b>
+        <span>查看所有外勤回報、依場次查詢、修正資料與匯出報表。</span>
+      </a>
+    </div>
+    <button class="install" id="pwaInstallBtn" onclick="installPWA()">加入手機主畫面</button>
+  </section>
+  <div class="footer">建議使用 Safari / Chrome 開啟</div>
+</main>
+<script>
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(()=>{}));
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;});
+async function installPWA(){
+  if(!deferredPrompt){alert("iPhone/iPad 請用 Safari 分享 → 加入主畫面。Android 請用 Chrome → 安裝應用程式。");return;}
+  deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外勤架設回報</title>
+<style>
+:root{
+  --bg:#071421; --panel:#0d2236; --card:#102a44; --ink:#eaf7ff; --mut:#86a7bd;
+  --line:#2c5d7d; --cyan:#4bdcff; --blue:#1769e0; --green:#0fb981; --red:#ef5b75; --gold:#ffd166;
+  --shadow:0 18px 45px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 15% 0%,rgba(75,220,255,.22),transparent 28%),
+    radial-gradient(circle at 95% 12%,rgba(23,105,224,.28),transparent 30%),
+    linear-gradient(180deg,#06101b,#0a1a2a 42%,#06101b);
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.32;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.header{position:sticky;top:0;z-index:10;padding:14px 14px 10px;background:linear-gradient(180deg,rgba(6,16,27,.96),rgba(6,16,27,.76));backdrop-filter:blur(14px);border-bottom:1px solid rgba(75,220,255,.22)}
+.header h1{margin:0;font-size:22px;letter-spacing:.8px}
+.header p{margin:5px 0 0;color:var(--mut);font-size:13px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 110px;position:relative}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}
+.step{height:7px;border-radius:999px;background:#ffffff15;overflow:hidden}
+.step.on{background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px rgba(75,220,255,.35)}
+.card{background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));border:1px solid rgba(75,220,255,.28);border-radius:22px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;color:#062235;background:linear-gradient(135deg,var(--cyan),#9af7ff);padding:4px 8px;border-radius:999px}
+label{display:block;font-size:13px;color:#cfeeff;font-weight:900;margin:12px 0 6px}
+input,textarea,select{
+  width:100%;border:1px solid rgba(139,222,255,.35);background:#061827;color:var(--ink);border-radius:15px;
+  padding:14px 13px;font-size:16px;outline:none;
+}
+textarea{min-height:82px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(75,220,255,.12)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.chip input{display:none}
+.chip span{display:flex;justify-content:center;align-items:center;min-height:46px;text-align:center;border:1px solid rgba(139,222,255,.28);border-radius:15px;background:#ffffff0b;color:#d8f6ff;font-weight:900}
+.chip input:checked+span{background:linear-gradient(135deg,#1674e8,#0fb981);border-color:#9af7ff;box-shadow:0 0 18px rgba(75,220,255,.28)}
+
+.chips.speedChips{grid-template-columns:repeat(5,1fr)}
+.conditionalInput{display:none;margin-top:8px}
+.ruleHint{margin-top:10px;border:1px solid rgba(75,220,255,.24);background:rgba(75,220,255,.08);border-radius:14px;padding:11px 12px;color:#dff8ff;font-size:13px;line-height:1.65}
+.guardBox{margin-top:12px;border-radius:15px;padding:12px;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.guardBox.ok{border:1px solid rgba(15,185,129,.55);background:rgba(15,185,129,.14);color:#eafff7}
+.guardBox.warn{border:1px solid rgba(255,209,102,.58);background:rgba(255,209,102,.13);color:#fff6d8}
+.guardBox.err{border:1px solid rgba(239,91,117,.66);background:rgba(239,91,117,.13);color:#ffe7ec}
+input.invalid,textarea.invalid,select.invalid{border-color:var(--red)!important;box-shadow:0 0 0 4px rgba(239,91,117,.13)!important}
+.quickNote{font-size:12px;color:#9bd4ec;line-height:1.55;margin-top:7px}
+@media(max-width:620px){.chips.speedChips{grid-template-columns:repeat(2,1fr)}}
+.checks{display:grid;gap:9px}
+.check{display:flex;gap:10px;align-items:center;border:1px solid rgba(139,222,255,.22);background:#ffffff0a;border-radius:15px;padding:12px;font-size:14px;color:#dff8ff}
+.check input{width:22px;height:22px;accent-color:var(--green);margin:0}
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,rgba(6,16,27,0),rgba(6,16,27,.96) 30%);padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.actionInner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:17px;padding:15px 12px;font-size:16px;font-weight:950;color:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.34)}
+.btnSec{background:#ffffff16;border:1px solid rgba(255,255,255,.18)}
+.btnMain{background:linear-gradient(135deg,#1769e0,#0fb981)}
+.btnMain:disabled{opacity:.6;cursor:not-allowed}
+.msg{display:none;border-radius:18px;padding:14px;margin-top:12px;line-height:1.65;font-size:14px}
+.msg.show{display:block}.msg.ok{background:#0fb98122;border:1px solid #0fb98188;color:#ddfff4}.msg.err{background:#ef5b7522;border:1px solid #ef5b7588;color:#ffe4ea}
+.preview{font-size:13px;line-height:1.75;color:#dff8ff;background:#061827;border:1px dashed rgba(139,222,255,.32);border-radius:16px;padding:12px;white-space:pre-wrap}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quick button{font-size:13px;padding:8px 10px;border-radius:999px;background:#ffffff12;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.importGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.importActions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.importActions button{font-size:13px;padding:10px;border-radius:14px;box-shadow:none}
+.dropzone{border:1px dashed rgba(139,222,255,.42);background:rgba(75,220,255,.07);border-radius:16px;padding:12px;line-height:1.65;color:#dff8ff}
+.dropzone strong{display:block;color:#fff;margin-bottom:4px}
+.dropzone input{margin-top:8px;padding:10px;background:#061827}
+#selectedFileName{font-size:12px;color:#9bd4ec;margin-top:6px;word-break:break-all}
+#importMessage{display:none;border-radius:16px;padding:12px;margin-top:10px;line-height:1.65;font-size:13px;white-space:pre-wrap}
+#importMessage.show{display:block}#importMessage.ok{background:#0fb98122;border:1px solid #0fb98188;color:#ddfff4}#importMessage.warn{background:#ffd16622;border:1px solid #ffd16699;color:#fff6d8}#importMessage.err{background:#ef5b7522;border:1px solid #ef5b7588;color:#ffe4ea}
+@media(max-width:620px){.importGrid,.importActions{grid-template-columns:1fr}}
+@media(max-width:620px){
+  .wrap{padding-left:10px;padding-right:10px}
+  .grid2{grid-template-columns:1fr}
+  .chips{grid-template-columns:repeat(2,1fr)}
+  .header h1{font-size:20px}
+}
+
+.actionInner.single{grid-template-columns:1fr}
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#9af7ff 50%),linear-gradient(135deg,#9af7ff 50%,transparent 50%);
+  background-position:calc(100% - 22px) 50%,calc(100% - 14px) 50%;
+  background-size:8px 8px,8px 8px;
+  background-repeat:no-repeat;
+}
+
+
+#textImport{min-height:180px;line-height:1.65}
+#btnParseText{background:linear-gradient(135deg,#1769e0,#4bdcff);color:#fff}
+#btnClearText{background:#ffffff12;color:#dff8ff}
+
+
+.resultBox{display:none;margin-top:12px}
+.resultBox.show{display:block}
+.resultText{
+  width:100%;min-height:210px;line-height:1.75;border:1px dashed rgba(139,222,255,.38);
+  background:#061827;color:#eaf7ff;border-radius:16px;padding:12px;font-size:14px;white-space:pre-wrap
+}
+.actionMini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actionMini button{font-size:14px;padding:11px 10px;border-radius:14px}
+.correctionHint{font-size:12px;color:#86a7bd;line-height:1.55;margin-top:6px}
+
+.actionInner.three{grid-template-columns:1fr 1fr 1fr}@media(max-width:520px){.actionInner.three{grid-template-columns:1fr 1fr}.actionInner.three .btnMain{grid-column:1/-1}}
+.actionMini.threeMini{grid-template-columns:1fr 1fr 1fr}@media(max-width:520px){.actionMini.threeMini{grid-template-columns:1fr}.actionMini.threeMini button{width:100%}}
+
+.installBtn{position:fixed;right:14px;top:14px;z-index:30;display:none;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,#1769e0,#0fb981);color:white;border-radius:999px;padding:9px 12px;font-size:13px;font-weight:950;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+@media(display-mode:standalone){.installBtn{display:none!important}}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1769e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="聲音照相">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+</head>
+<body>
+<button id="pwaInstallBtn" class="installBtn" type="button" onclick="installPWA()">安裝APP</button>
+<header class="header">
+  <h1>外勤架設回報</h1>
+  <p>架設完成後填寫，送出後會立即更新平台資料。</p>
+<div style="display:flex;gap:8px;margin-top:10px"><a href="/" style="flex:1;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(139,222,255,.28);border-radius:14px;padding:10px;background:#ffffff0b;font-weight:900">首頁</a><a href="/field-summary" style="flex:1;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(139,222,255,.28);border-radius:14px;padding:10px;background:#ffffff0b;font-weight:900">回報彙整</a></div></header>
+
+<main class="wrap">
+  <div class="progress"><div class="step on"></div><div class="step on"></div><div class="step on"></div><div class="step"></div></div>
+
+
+  <section class="card">
+    <h2><span class="badge">修正</span> 查詢既有回報</h2>
+    <label>輸入執行場次載入資料</label>
+    <div class="grid2">
+      <input id="editSessionNo" placeholder="例如 S212">
+      <button class="btnSec" type="button" id="btnLoadReport">載入修正</button>
+    </div>
+    <p class="correctionHint">同一場次重新送出會覆蓋原資料，平台同步更新為最新版本。</p>
+  </section>
+
+
+
+  <form id="reportForm">
+    <section class="card">
+      <h2><span class="badge">01</span> 基本資料</h2>
+      <div class="grid2">
+        <div>
+          <label>日期</label>
+          <input name="reportDate" value="115.06.24" placeholder="115.06.24" required>
+        </div>
+        <div>
+          <label>執行場次</label>
+          <input name="sessionNo" value="S212" placeholder="S212" required>
+        </div>
+      </div>
+
+      <label>校正值</label>
+      <div class="chips" data-name="calibrationValue">
+        <label class="chip"><input type="radio" name="calibrationValue" value="93.9" checked><span>93.9</span></label>
+        <label class="chip"><input type="radio" name="calibrationValue" value="94.0"><span>94.0</span></label>
+        <label class="chip"><input type="radio" name="calibrationValue" value="其他"><span>其他</span></label>
+      </div>
+      <input id="customCalibration" placeholder="其他校正值，可留空">
+
+      <label>機台編號</label>
+      <select name="deviceId" id="deviceId" required>
+        <option value="OE_ZB001">OE_ZB001</option>
+        <option value="OE_ZB002">OE_ZB002</option>
+        <option value="OE_ZB003">OE_ZB003</option>
+        <option value="OE_ZB004" selected>OE_ZB004</option>
+        <option value="OE_ZB005">OE_ZB005</option>
+        <option value="OE_ZB006">OE_ZB006</option>
+        <option value="OE_ZB007">OE_ZB007</option>
+        <option value="OE_ZB008">OE_ZB008</option>
+        <option value="OE_ZB009">OE_ZB009</option>
+        <option value="OE_ZB010">OE_ZB010</option>
+      </select>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">02</span> 法規條件</h2>
+      <label>路段限速</label>
+      <div class="chips speedChips">
+        <label class="chip"><input type="radio" name="speedLimit" value="40"><span>40 km/h</span></label>
+        <label class="chip"><input type="radio" name="speedLimit" value="50" checked><span>50 km/h</span></label>
+        <label class="chip"><input type="radio" name="speedLimit" value="60"><span>60 km/h</span></label>
+        <label class="chip"><input type="radio" name="speedLimit" value="70"><span>70 km/h</span></label>
+        <label class="chip"><input type="radio" name="speedLimit" value="其他"><span>其他</span></label>
+      </div>
+      <input id="customSpeed" class="conditionalInput" inputmode="numeric" placeholder="其他速限，例如 30、80">
+
+      <label>噪音標準（依速限自動帶入）</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="noiseStandard" value="86" checked><span>86 dB(A)</span></label>
+        <label class="chip"><input type="radio" name="noiseStandard" value="90"><span>90 dB(A)</span></label>
+        <label class="chip"><input type="radio" name="noiseStandard" value="其他"><span>其他</span></label>
+      </div>
+      <input id="customNoise" class="conditionalInput" inputmode="decimal" placeholder="其他噪音標準，例如 94">
+      <div id="noiseRuleHint" class="ruleHint"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">03</span> 架設位置</h2>
+      <label>執勤地點</label>
+      <input name="dutyAddress" value="三重區環河南路120之4號" placeholder="請輸入地址" required>
+      <div class="grid2">
+        <div><label>執勤緯度</label><input name="dutyLat" value="25.0558970" inputmode="decimal" required></div>
+        <div><label>執勤經度</label><input name="dutyLng" value="121.4977451" inputmode="decimal" required></div>
+      </div>
+      <div class="quick"><button type="button" id="btnGeoDuty">使用目前定位帶入執勤座標</button></div>
+
+      <label>告示牌位置</label>
+      <input name="signAddress" value="三重區環河南路110之1號" placeholder="請輸入告示牌位置">
+      <label>路燈編號</label>
+      <input name="lampNo" value="283430" placeholder="283430">
+      <div class="grid2">
+        <div><label>告示牌緯度</label><input name="signLat" value="25.0565451" inputmode="decimal" required></div>
+        <div><label>告示牌經度</label><input name="signLng" value="121.4986460" inputmode="decimal" required></div>
+      </div>
+      <label>告示牌與稽查點距離</label>
+      <input name="distanceMeters" value="110" inputmode="numeric" placeholder="110">
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">TXT</span> 文字匯入</h2>
+      <label>貼上回報文字</label>
+      <textarea id="textImport" placeholder="可貼上 LINE 回報文字，例如：日期：115.06.24&#10;執行場次：S212&#10;校正值：93.9&#10;機台編號：OE_ZB004"></textarea>
+      <div class="quick">
+        <button type="button" id="btnParseText">解析文字並帶入欄位</button>
+        <button type="button" id="btnClearText">清空文字</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">04</span> 完成確認</h2>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="checks" value="設備已架設完成" checked>設備已架設完成</label>
+        <label class="check"><input type="checkbox" name="checks" value="告示牌已確認" checked>告示牌已確認</label>
+        <label class="check"><input type="checkbox" name="checks" value="座標已確認" checked>座標已確認</label>
+        <label class="check"><input type="checkbox" name="checks" value="校正值已確認" checked>校正值已確認</label>
+      </div>
+      <label>回報人員</label>
+      <input name="submitter" placeholder="可填姓名或代號">
+      <label>補充備註</label>
+      <textarea name="note" placeholder="如現場風速、供電、車流、施工或其他異常狀況"></textarea>
+      <div id="preview" class="preview"></div>
+      <div id="guardBox" class="guardBox"></div>
+      <div id="message" class="msg"></div>
+      <div id="resultBox" class="resultBox">
+        <label>執行成果</label>
+        <textarea id="resultText" class="resultText" readonly></textarea>
+        <div class="actionMini threeMini">
+          <button class="btnSec" type="button" id="btnCopyResult">複製成果</button>
+          <button class="btnSec" type="button" id="btnDownloadResult">文字檔</button>
+          <button class="btnSec" type="button" id="btnDownloadExcel">Excel報表</button>
+        </div>
+      </div>
+    </section>
+  </form>
+</main>
+
+<div class="actions">
+  <div class="actionInner single">
+    <button class="btnMain" type="button" id="btnSubmit">送出回報</button>
+  </div>
+</div>
+
+<script>
+const $ = (q) => document.querySelector(q);
+const form = $("#reportForm");
+const msg = $("#message");
+
+const REQUIRED_CHECKS = ["設備已架設完成", "告示牌已確認", "座標已確認", "校正值已確認"];
+const TAIWAN_LAT = { min: 21.5, max: 26.7 };
+const TAIWAN_LNG = { min: 119.0, max: 123.8 };
+
+function getRadio(name){
+  const el = form.querySelector(`[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+function cleanNumber(value){
+  if(value === null || value === undefined) return null;
+  const n = Number(String(value).replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+function actualValue(name, customId){
+  const v = getRadio(name);
+  if(v !== "其他") return v;
+  const custom = $(customId);
+  return custom ? custom.value.trim() : "";
+}
+function normText(text){
+  return String(text || "")
+    .replace(/\r/g, "\n")
+    .replace(/[：]/g, ":")
+    .replace(/[，]/g, ",")
+    .replace(/[　]/g, " ")
+    .replace(/\s+\n/g, "\n")
+    .trim();
+}
+function pick(text, patterns){
+  for(const p of patterns){
+    const m = text.match(p);
+    if(m) return (m[1] || "").trim();
+  }
+  return "";
+}
+function setInput(name, value){
+  if(value === undefined || value === null || value === "") return;
+  const el = form.querySelector(`[name="${name}"]`);
+  if(el) el.value = String(value).trim();
+}
+function setRadio(name, value){
+  if(value === undefined || value === null || value === "") return false;
+  const text = String(value).trim();
+  const radios = Array.from(form.querySelectorAll(`[name="${name}"]`));
+  const exact = radios.find(r => String(r.value) === text);
+  if(exact){ exact.checked = true; return true; }
+  const normalized = text.replace(/[^\d.]/g, "");
+  const byNumber = radios.find(r => String(r.value).replace(/[^\d.]/g, "") === normalized);
+  if(byNumber){ byNumber.checked = true; return true; }
+  const other = radios.find(r => r.value === "其他");
+  if(other){ other.checked = true; return false; }
+  return false;
+}
+function setSelect(name, value){
+  if(!value) return;
+  const el = form.querySelector(`[name="${name}"]`);
+  if(!el) return;
+  const target = String(value).trim().toUpperCase();
+  const opt = Array.from(el.options).find(o => String(o.value).toUpperCase() === target);
+  if(opt) el.value = opt.value;
+}
+function splitCoord(value){
+  if(!value) return null;
+  const nums = String(value).match(/-?\d+(?:\.\d+)?/g);
+  if(!nums || nums.length < 2) return null;
+  return [nums[0], nums[1]];
+}
+function rocToday(){
+  const d = new Date();
+  const y = d.getFullYear() - 1911;
+  return `${y}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+}
+function expectedNoiseForSpeed(speed){
+  const s = cleanNumber(speed);
+  if(s === null) return null;
+  if(s <= 50) return "86";
+  if(s > 50 && s <= 70) return "90";
+  return null;
+}
+function updateConditionalInputs(){
+  const customSpeed = $("#customSpeed");
+  const customNoise = $("#customNoise");
+  if(customSpeed) customSpeed.style.display = getRadio("speedLimit") === "其他" ? "block" : "none";
+  if(customNoise) customNoise.style.display = getRadio("noiseStandard") === "其他" ? "block" : "none";
+}
+function syncNoiseBySpeed(force=true){
+  updateConditionalInputs();
+  const speed = cleanNumber(actualValue("speedLimit", "#customSpeed"));
+  const expected = expectedNoiseForSpeed(speed);
+  const hint = $("#noiseRuleHint");
+
+  if(expected && force){
+    setRadio("noiseStandard", expected);
+    const cn = $("#customNoise");
+    if(cn) cn.value = "";
+  }
+
+  updateConditionalInputs();
+  const nowNoise = actualValue("noiseStandard", "#customNoise");
+  if(hint){
+    if(speed === null){
+      hint.textContent = "請先選擇或輸入速限；系統會依規則自動帶入噪音標準。";
+    }else if(expected){
+      const matched = String(cleanNumber(nowNoise)) === expected;
+      hint.textContent = `自動判定：速限 ${speed} km/h → ${expected} dB(A)。規則：50 km/h 以下帶入 86 dB(A)；大於 50 至 70 km/h 帶入 90 dB(A)。${matched ? "" : "\n目前噪音標準與速限不一致，送出前會要求修正。"}`;
+    }else{
+      hint.textContent = `速限 ${speed} km/h 超出本頁自動判定範圍，請選「其他」並填寫實際噪音標準，建議於備註補充依據。`;
+    }
+  }
+}
+function parseReportText(raw){
+  const text = normText(raw);
+  const lines = text.split("\n").map(x => x.trim()).filter(Boolean);
+  const joined = lines.join("\n");
+
+  const data = {};
+  data.reportDate = pick(joined, [/日期\s*:\s*([^\n]+)/i]);
+  data.sessionNo = pick(joined, [/執行場次\s*:\s*([A-Za-z]\d+)/i, /場次\s*:\s*([A-Za-z]\d+)/i]);
+  data.calibrationValue = pick(joined, [/校正值\s*:\s*([\d.]+)/i]);
+  data.deviceId = pick(joined, [/機台編號\s*:\s*([A-Za-z0-9_]+)/i, /機台\s*:\s*([A-Za-z0-9_]+)/i]);
+  data.speedLimit = pick(joined, [/路段限速\s*:\s*(\d+)/i, /限速\s*:\s*(\d+)/i]);
+  data.noiseStandard = pick(joined, [/噪音標準\s*:\s*(\d+)/i, /標準\s*:\s*(\d+)\s*(?:分貝|dB\(A\)|dBA)?/i]);
+
+  data.dutyAddress = pick(joined, [/執勤地點\s*:\s*([^\n]+)/i, /稽查點\s*:\s*([^\n]+)/i]);
+  data.signAddress = pick(joined, [/告示牌位置\s*:\s*([^\n]+)/i]);
+  data.lampNo = pick(joined, [/路燈編號\s*:\s*([A-Za-z0-9-]+)/i]);
+  data.distanceMeters = pick(joined, [/距離(?:為|:)?\s*(\d+(?:\.\d+)?)\s*公尺/i, /告示牌與稽查點之距離(?:為|:)?\s*(\d+(?:\.\d+)?)/i]);
+
+  const coordLines = lines.filter(x => /座標\s*:/.test(x));
+  if(coordLines[0]){
+    const c = splitCoord(coordLines[0]);
+    if(c){ data.dutyLat = c[0]; data.dutyLng = c[1]; }
+  }
+  if(coordLines[1]){
+    const c = splitCoord(coordLines[1]);
+    if(c){ data.signLat = c[0]; data.signLng = c[1]; }
+  }
+
+  return data;
+}
+function applyParsedData(data){
+  setInput("reportDate", data.reportDate);
+  setInput("sessionNo", data.sessionNo);
+  if(data.calibrationValue){
+    const ok = setRadio("calibrationValue", data.calibrationValue);
+    if(!ok) document.querySelector("#customCalibration").value = data.calibrationValue;
+  }
+  setSelect("deviceId", data.deviceId);
+  if(data.speedLimit){
+    const ok = setRadio("speedLimit", data.speedLimit);
+    if(!ok) document.querySelector("#customSpeed").value = data.speedLimit;
+  }
+  syncNoiseBySpeed(true);
+  if(data.noiseStandard){
+    const expected = expectedNoiseForSpeed(actualValue("speedLimit", "#customSpeed"));
+    const incoming = String(cleanNumber(data.noiseStandard));
+    if(!expected || incoming === expected){
+      const ok = setRadio("noiseStandard", data.noiseStandard);
+      if(!ok) document.querySelector("#customNoise").value = data.noiseStandard;
+    }
+  }
+  setInput("dutyAddress", data.dutyAddress);
+  setInput("dutyLat", data.dutyLat);
+  setInput("dutyLng", data.dutyLng);
+  setInput("signAddress", data.signAddress);
+  setInput("lampNo", data.lampNo);
+  setInput("signLat", data.signLat);
+  setInput("signLng", data.signLng);
+  setInput("distanceMeters", data.distanceMeters);
+  afterFormChange(false);
+}
+function parseTextToForm(){
+  const raw = document.querySelector("#textImport").value;
+  if(!raw.trim()) return setMsg("請先貼上回報文字。", false);
+  const data = parseReportText(raw);
+  applyParsedData(data);
+  setMsg("文字已解析並帶入欄位；速限與噪音標準已重新判定，請確認後送出。", true);
+}
+function payload(){
+  const fd = new FormData(form);
+  return {
+    reportDate: fd.get("reportDate"),
+    sessionNo: fd.get("sessionNo"),
+    calibrationValue: actualValue("calibrationValue", "#customCalibration"),
+    deviceId: fd.get("deviceId"),
+    speedLimit: actualValue("speedLimit", "#customSpeed"),
+    noiseStandard: actualValue("noiseStandard", "#customNoise"),
+    dutyAddress: fd.get("dutyAddress"),
+    dutyLat: fd.get("dutyLat"),
+    dutyLng: fd.get("dutyLng"),
+    signAddress: fd.get("signAddress"),
+    lampNo: fd.get("lampNo"),
+    signLat: fd.get("signLat"),
+    signLng: fd.get("signLng"),
+    distanceMeters: fd.get("distanceMeters"),
+    submitter: fd.get("submitter"),
+    note: fd.get("note"),
+    checks: fd.getAll("checks"),
+    userAgent: navigator.userAgent,
+    textRaw: document.querySelector("#textImport") ? document.querySelector("#textImport").value : ""
+  };
+}
+function buildResultText(){
+  const p = payload();
+  return `日期：${p.reportDate}
+執行場次：${p.sessionNo}
+校正值：${p.calibrationValue}
+機台編號：${p.deviceId}
+1.路段限速：${p.speedLimit} km/h
+2.噪音標準：${p.noiseStandard} dB(A)
+3.執勤地點：${p.dutyAddress}
+座標：${p.dutyLat}, ${p.dutyLng}
+4.告示牌位置：${p.signAddress}
+路燈編號：${p.lampNo}
+座標：${p.signLat}, ${p.signLng}
+5.告示牌與稽查點之距離為 ${p.distanceMeters} 公尺${p.submitter ? `\n回報人員：${p.submitter}` : ""}${p.note ? `\n備註：${p.note}` : ""}`;
+}
+function showPreview(){
+  const el = document.querySelector("#preview");
+  const text = buildResultText();
+  if(el) el.textContent = text;
+  return text;
+}
+function showResult(text){
+  const box = document.querySelector("#resultBox");
+  const out = document.querySelector("#resultText");
+  if(out) out.value = text || buildResultText();
+  if(box) box.classList.add("show");
+  if(box) setTimeout(()=>box.scrollIntoView({behavior:"smooth",block:"center"}),80);
+}
+function setMsg(text, ok=true){
+  msg.textContent = text;
+  msg.className = `msg show ${ok ? "ok" : "err"}`;
+}
+function haversineMeters(lat1, lng1, lat2, lng2){
+  const rad = deg => deg * Math.PI / 180;
+  const R = 6371000;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat/2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng/2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function maybeAutoDistance(){
+  const dutyLat = cleanNumber(form.querySelector('[name="dutyLat"]').value);
+  const dutyLng = cleanNumber(form.querySelector('[name="dutyLng"]').value);
+  const signLat = cleanNumber(form.querySelector('[name="signLat"]').value);
+  const signLng = cleanNumber(form.querySelector('[name="signLng"]').value);
+  const distEl = form.querySelector('[name="distanceMeters"]');
+  if([dutyLat,dutyLng,signLat,signLng].some(v => v === null) || !distEl) return;
+  const calculated = Math.round(haversineMeters(dutyLat, dutyLng, signLat, signLng));
+  if(!distEl.value.trim()) distEl.value = String(calculated);
+}
+function isValidDateText(value){
+  const t = String(value || "").trim();
+  return /^(\d{2,3})[.\/\-](\d{1,2})[.\/\-](\d{1,2})$/.test(t) || /^(20\d{2})[.\/\-](\d{1,2})[.\/\-](\d{1,2})$/.test(t);
+}
+function clearInvalidMarks(){
+  form.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
+}
+function markInvalid(nameOrId){
+  const el = form.querySelector(`[name="${nameOrId}"]`) || document.getElementById(nameOrId);
+  if(el) el.classList.add("invalid");
+}
+function collectIssues(mark=false){
+  if(mark) clearInvalidMarks();
+  const p = payload();
+  const issues = [];
+  const required = [
+    ["reportDate", "請填寫日期。"],
+    ["sessionNo", "請填寫執行場次。"],
+    ["deviceId", "請選擇機台編號。"],
+    ["dutyAddress", "請填寫執勤地點。"],
+    ["dutyLat", "請填寫執勤緯度。"],
+    ["dutyLng", "請填寫執勤經度。"],
+    ["signLat", "請填寫告示牌緯度。"],
+    ["signLng", "請填寫告示牌經度。"],
+    ["distanceMeters", "請填寫告示牌與稽查點距離。"]
+  ];
+  for(const [name, text] of required){
+    if(!String(p[name] ?? "").trim()){
+      issues.push(text);
+      if(mark) markInvalid(name);
+    }
+  }
+  if(!p.signAddress && !p.lampNo){
+    issues.push("告示牌位置與路燈編號至少需填一項。");
+    if(mark){ markInvalid("signAddress"); markInvalid("lampNo"); }
+  }
+  if(p.reportDate && !isValidDateText(p.reportDate)){
+    issues.push("日期格式請用 115.06.24 或 2026-06-24。");
+    if(mark) markInvalid("reportDate");
+  }
+  if(p.calibrationValue === "" || cleanNumber(p.calibrationValue) === null){
+    issues.push("請選擇或填寫正確校正值。");
+    if(mark) markInvalid(getRadio("calibrationValue") === "其他" ? "customCalibration" : "calibrationValue");
+  }else{
+    const cal = cleanNumber(p.calibrationValue);
+    if(cal < 80 || cal > 110){
+      issues.push("校正值超出常用範圍，請確認是否填錯。允許範圍：80–110。");
+      if(mark) markInvalid(getRadio("calibrationValue") === "其他" ? "customCalibration" : "calibrationValue");
+    }
+  }
+  const speed = cleanNumber(p.speedLimit);
+  const noise = cleanNumber(p.noiseStandard);
+  if(speed === null || speed <= 0){
+    issues.push("請選擇或填寫正確路段速限。");
+    if(mark) markInvalid(getRadio("speedLimit") === "其他" ? "customSpeed" : "speedLimit");
+  }else if(speed > 110){
+    issues.push("路段速限超出合理範圍，請確認是否填錯。");
+    if(mark) markInvalid(getRadio("speedLimit") === "其他" ? "customSpeed" : "speedLimit");
+  }
+  if(noise === null || noise <= 0){
+    issues.push("請選擇或填寫正確噪音標準。");
+    if(mark) markInvalid(getRadio("noiseStandard") === "其他" ? "customNoise" : "noiseStandard");
+  }
+  const expected = expectedNoiseForSpeed(speed);
+  if(expected && noise !== null && String(noise) !== expected){
+    issues.push(`速限 ${speed} km/h 對應噪音標準應為 ${expected} dB(A)，請修正後送出。`);
+    if(mark) markInvalid(getRadio("noiseStandard") === "其他" ? "customNoise" : "noiseStandard");
+  }
+  if(speed !== null && speed > 70 && !String(p.note || "").trim()){
+    issues.push("速限超過 70 km/h 時，請於備註補充噪音標準判定依據。");
+    if(mark) markInvalid("note");
+  }
+  const coordChecks = [
+    ["dutyLat", cleanNumber(p.dutyLat), TAIWAN_LAT, "執勤緯度"],
+    ["signLat", cleanNumber(p.signLat), TAIWAN_LAT, "告示牌緯度"],
+    ["dutyLng", cleanNumber(p.dutyLng), TAIWAN_LNG, "執勤經度"],
+    ["signLng", cleanNumber(p.signLng), TAIWAN_LNG, "告示牌經度"]
+  ];
+  for(const [name, n, range, label] of coordChecks){
+    if(n !== null && (n < range.min || n > range.max)){
+      issues.push(`${label}不在台灣常用座標範圍內，請確認是否經緯度填反或複製錯誤。`);
+      if(mark) markInvalid(name);
+    }
+  }
+  const distance = cleanNumber(p.distanceMeters);
+  if(distance !== null && distance <= 0){
+    issues.push("告示牌與稽查點距離需大於 0 公尺。");
+    if(mark) markInvalid("distanceMeters");
+  }
+  const missingChecks = REQUIRED_CHECKS.filter(x => !p.checks.includes(x));
+  if(missingChecks.length){
+    issues.push(`完成確認尚未勾選：${missingChecks.join("、")}。`);
+  }
+  return issues;
+}
+function updateGuardBox(){
+  const box = $("#guardBox");
+  if(!box) return;
+  const issues = collectIssues(false);
+  if(!issues.length){
+    box.className = "guardBox ok";
+    box.textContent = "送出前檢查通過：速限、噪音標準、座標、距離與完成確認已完成基本檢核。";
+  }else{
+    box.className = issues.length <= 2 ? "guardBox warn" : "guardBox err";
+    box.textContent = "送出前請修正：\n- " + issues.slice(0, 6).join("\n- ") + (issues.length > 6 ? `\n- 另有 ${issues.length - 6} 項待確認。` : "");
+  }
+}
+function afterFormChange(forceNoise=false){
+  syncNoiseBySpeed(forceNoise);
+  maybeAutoDistance();
+  showPreview();
+  updateGuardBox();
+}
+async function submitReport(){
+  afterFormChange(false);
+  const issues = collectIssues(true);
+  if(issues.length){
+    updateGuardBox();
+    setMsg("資料尚未通過防呆檢核，請先修正後再送出。", false);
+    const first = form.querySelector(".invalid");
+    if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const btn = $("#btnSubmit");
+  btn.disabled = true;
+  btn.textContent = "送出中...";
+  try{
+    const res = await fetch("/api/field-report/submit", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(payload())
+    });
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.message || "送出失敗");
+    setMsg("回報完成，平台已即時更新。", true);
+    showResult(json.resultText || buildResultText());
+  }catch(err){
+    setMsg(err.message, false);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "送出回報";
+  }
+}
+function setGeo(prefix){
+  if(!navigator.geolocation) return setMsg("此裝置不支援定位。", false);
+  navigator.geolocation.getCurrentPosition(pos=>{
+    form.querySelector(`[name="${prefix}Lat"]`).value = pos.coords.latitude.toFixed(7);
+    form.querySelector(`[name="${prefix}Lng"]`).value = pos.coords.longitude.toFixed(7);
+    afterFormChange(false);
+  }, err=>setMsg("定位失敗：" + err.message, false), {enableHighAccuracy:true, timeout:10000});
+}
+function setReportToForm(r){
+  if(!r) return;
+  const set = (name,val)=>{ const el=form.querySelector(`[name="${name}"]`); if(el && val!==undefined && val!==null) el.value=String(val); };
+  set("reportDate", r.reportDate || r.dateISO || "");
+  set("sessionNo", r.sessionNo || "");
+  set("deviceId", r.deviceId || "OE_ZB004");
+  if(r.calibrationValue!==undefined && r.calibrationValue!==null){
+    const ok = setRadio("calibrationValue", String(r.calibrationValue));
+    if(!ok) document.querySelector("#customCalibration").value = r.calibrationValue;
+  }
+  if(r.speedLimit!==undefined){
+    const ok = setRadio("speedLimit", String(r.speedLimit));
+    if(!ok) document.querySelector("#customSpeed").value = r.speedLimit;
+  }
+  syncNoiseBySpeed(true);
+  if(r.noiseStandard!==undefined && r.noiseStandard!==null){
+    const expected = expectedNoiseForSpeed(actualValue("speedLimit", "#customSpeed"));
+    if(!expected || String(cleanNumber(r.noiseStandard)) === expected){
+      const ok = setRadio("noiseStandard", String(r.noiseStandard));
+      if(!ok) document.querySelector("#customNoise").value = r.noiseStandard;
+    }
+  }
+  set("dutyAddress", r.dutyAddress || "");
+  set("dutyLat", r.dutyLat ?? "");
+  set("dutyLng", r.dutyLng ?? "");
+  set("signAddress", r.signAddress || "");
+  set("lampNo", r.lampNo || "");
+  set("signLat", r.signLat ?? "");
+  set("signLng", r.signLng ?? "");
+  set("distanceMeters", r.distanceMeters ?? "");
+  set("submitter", r.submitter || "");
+  set("note", r.note || "");
+  if(r.textRaw) document.querySelector("#textImport").value = r.textRaw;
+  afterFormChange(false);
+  setMsg("已載入既有資料，可修正後重新送出。", true);
+}
+async function loadReportForEdit(){
+  const key = document.querySelector("#editSessionNo").value.trim() || form.querySelector('[name="sessionNo"]').value.trim();
+  if(!key) return setMsg("請輸入執行場次。", false);
+  try{
+    const res = await fetch(`/api/field-reports/${encodeURIComponent(key)}`, {cache:"no-store"});
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.message || "查詢失敗");
+    setReportToForm(json.report);
+  }catch(err){
+    setMsg(err.message, false);
+  }
+}
+async function copyResult(){
+  const text = document.querySelector("#resultText").value || buildResultText();
+  try{
+    await navigator.clipboard.writeText(text);
+    setMsg("執行成果已複製。", true);
+  }catch(e){
+    setMsg("無法自動複製，請手動選取文字。", false);
+  }
+}
+function downloadResult(){
+  const text = document.querySelector("#resultText").value || buildResultText();
+  const sessionNo = form.querySelector('[name="sessionNo"]').value.trim() || "field-report";
+  const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${sessionNo}-執行成果.txt`;
+  document.body.appendChild(a);
+  a.click();
+  URL.revokeObjectURL(a.href);
+  a.remove();
+}
+function downloadExcelReport(){
+  const sessionNo = form.querySelector('[name="sessionNo"]').value.trim();
+  if(!sessionNo) return setMsg("請先填寫執行場次。", false);
+  window.open(`/api/field-report/result-excel/${encodeURIComponent(sessionNo)}`, "_blank");
+}
+function setImportMsg(text, status=true){
+  const box = document.querySelector("#importMessage");
+  if(!box) return;
+  const cls = status === "warn" ? "warn" : (status ? "ok" : "err");
+  box.textContent = text;
+  box.className = `show ${cls}`;
+}
+function saveAdminToken(){
+  const el = document.querySelector("#adminToken");
+  if(el) localStorage.setItem("fieldReportAdminToken", el.value.trim());
+}
+function loadAdminToken(){
+  const el = document.querySelector("#adminToken");
+  if(el) el.value = localStorage.getItem("fieldReportAdminToken") || "";
+}
+function updateSelectedFileName(){
+  const input = document.querySelector("#excelImportFile");
+  const name = document.querySelector("#selectedFileName");
+  if(name) name.textContent = input && input.files && input.files[0] ? input.files[0].name : "尚未選擇檔案";
+}
+function downloadImportTemplate(){
+  window.open("/api/field-report/import-template", "_blank");
+}
+function exportAllReports(){
+  window.open("/api/export/excel", "_blank");
+}
+async function importExcelBatch(){
+  const input = document.querySelector("#excelImportFile");
+  const file = input && input.files ? input.files[0] : null;
+  const token = (document.querySelector("#adminToken")?.value || "").trim();
+  if(!file) return setImportMsg("請先選擇要匯入的 Excel 檔。", false);
+  if(!token) return setImportMsg("請輸入 ADMIN_TOKEN 後再匯入。", false);
+  saveAdminToken();
+  const btn = document.querySelector("#btnImportExcel");
+  const old = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "匯入中..."; }
+  try{
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/import/field-reports/excel", {
+      method:"POST",
+      headers:{"x-admin-token": token},
+      body:fd
+    });
+    const json = await res.json().catch(()=>({ok:false,message:"伺服器回傳格式異常"}));
+    if(!res.ok || !json.ok){
+      const issueText = Array.isArray(json.issues) && json.issues.length
+        ? "\n" + json.issues.slice(0,12).map(x => `第 ${x.row} 列：${x.message}`).join("\n")
+        : "";
+      throw new Error((json.message || "匯入失敗") + issueText);
+    }
+    const warnings = Array.isArray(json.warnings) ? json.warnings : [];
+    const shownWarnings = warnings.slice(0, 12).map(x => {
+      const clean = String(x.message || "").replace(/^第\s*\d+\s*列[:：]\s*/, "");
+      return `第 ${x.row} 列：${clean}`;
+    });
+    const moreWarnings = Number(json.warningCount || warnings.length) > 12 ? `\n另有 ${Number(json.warningCount || warnings.length) - 12} 筆提醒未列出。` : "";
+    const warningText = warnings.length ? `\n\n距離提醒（不影響匯入）：\n${shownWarnings.join("\n")}${moreWarnings}` : "";
+    setImportMsg(`${json.message}\n目前累計外勤回報：${json.summary?.fieldReportCount ?? "-"} 筆。${warningText}`, warnings.length ? "warn" : true);
+  }catch(err){
+    setImportMsg(err.message, false);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = old || "批次匯入 Excel"; }
+  }
+}
+function autoLoadSessionFromQuery(){
+  const params = new URLSearchParams(location.search);
+  const sessionNo = params.get("sessionNo");
+  if(!sessionNo) return;
+  const input = document.querySelector("#editSessionNo");
+  if(input) input.value = sessionNo;
+  setTimeout(loadReportForEdit, 250);
+}
+
+$("#btnSubmit").onclick = submitReport;
+$("#btnCopyResult").onclick = copyResult;
+$("#btnDownloadResult").onclick = downloadResult;
+$("#btnDownloadExcel").onclick = downloadExcelReport;
+$("#btnLoadReport").onclick = loadReportForEdit;
+$("#btnGeoDuty").onclick = () => setGeo("duty");
+$("#btnParseText").onclick = parseTextToForm;
+$("#btnClearText").onclick = () => { $("#textImport").value = ""; setMsg("已清空文字。", true); };
+if(document.querySelector("#btnTemplateExcel")) document.querySelector("#btnTemplateExcel").onclick = downloadImportTemplate;
+if(document.querySelector("#btnExportExcelAll")) document.querySelector("#btnExportExcelAll").onclick = exportAllReports;
+if(document.querySelector("#btnImportExcel")) document.querySelector("#btnImportExcel").onclick = importExcelBatch;
+if(document.querySelector("#excelImportFile")) document.querySelector("#excelImportFile").addEventListener("change", updateSelectedFileName);
+if(document.querySelector("#adminToken")) document.querySelector("#adminToken").addEventListener("input", saveAdminToken);
+form.addEventListener("input", (ev) => {
+  const t = ev.target || {};
+  afterFormChange(t.name === "speedLimit" || t.id === "customSpeed");
+});
+form.addEventListener("change", (ev) => {
+  const t = ev.target || {};
+  afterFormChange(t.name === "speedLimit" || t.id === "customSpeed");
+});
+
+const dateInput = form.querySelector('[name="reportDate"]');
+if(dateInput && (!dateInput.value || dateInput.value === "115.06.24")) dateInput.value = rocToday();
+loadAdminToken();
+updateSelectedFileName();
+afterFormChange(true);
+autoLoadSessionFromQuery();
+</script>
+
+<script>
+(function(){
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("/service-worker.js").catch(function(err){
+        console.warn("Service Worker 註冊失敗", err);
+      });
+    });
+  }
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById("pwaInstallBtn");
+    if(btn) btn.style.display = "inline-flex";
+  });
+  window.installPWA = async function(){
+    if(!deferredPrompt){
+      alert("iPhone/iPad 請用 Safari 分享按鈕 → 加入主畫面。Android 請用 Chrome 選「安裝應用程式」或「新增至主畫面」。");
+      return;
+    }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  };
+})();
+</script>
+
+</body>
+</html>

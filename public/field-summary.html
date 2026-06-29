@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外勤回報彙整</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1769e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="外勤彙整">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<style>
+:root{
+  --bg:#061421; --card:#102a44; --ink:#eaf7ff; --mut:#86a7bd;
+  --line:#2c5d7d; --cyan:#4bdcff; --blue:#1769e0; --green:#0fb981; --red:#ef5b75; --gold:#ffd166;
+  --shadow:0 18px 45px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,rgba(75,220,255,.22),transparent 28%),radial-gradient(circle at 95% 12%,rgba(23,105,224,.28),transparent 30%),linear-gradient(180deg,#06101b,#0a1a2a 42%,#06101b)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+.header{position:sticky;top:0;z-index:20;padding:14px;background:linear-gradient(180deg,rgba(6,16,27,.96),rgba(6,16,27,.78));backdrop-filter:blur(14px);border-bottom:1px solid rgba(75,220,255,.22)}
+.header h1{margin:0;font-size:22px}.header p{margin:5px 0 0;color:var(--mut);font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 92px;position:relative}
+.nav{display:flex;gap:8px;margin-top:12px}.nav a{flex:1;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(139,222,255,.28);border-radius:16px;padding:12px;font-weight:950;background:#ffffff0b}.nav a.on{background:linear-gradient(135deg,#1769e0,#0fb981)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{border:1px solid rgba(139,222,255,.25);border-radius:20px;background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));padding:14px;box-shadow:var(--shadow)}.kpi span{font-size:12px;color:var(--mut);font-weight:900}.kpi b{display:block;font-size:28px;margin-top:6px}
+.card{background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));border:1px solid rgba(75,220,255,.28);border-radius:22px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.filter{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+label{display:block;color:#cfeeff;font-weight:900;font-size:13px;margin-bottom:6px}
+input,select{width:100%;border:1px solid rgba(139,222,255,.35);background:#061827;color:var(--ink);border-radius:14px;padding:12px;font-size:15px;outline:none}
+button,.btn{border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:950;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1769e0,#0fb981)}
+.btnSec{background:#ffffff12;border:1px solid rgba(255,255,255,.18)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{border:1px solid rgba(139,222,255,.22);background:#ffffff0a;border-radius:18px;padding:13px;display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:12px;align-items:center}
+.item h3{margin:0;font-size:18px}.meta{font-size:12px;color:var(--mut);line-height:1.7}.addr{font-size:13px;line-height:1.6;color:#dff8ff}.actions{display:grid;gap:8px;min-width:120px}.actions a,.actions button{font-size:13px;padding:9px 10px;border-radius:12px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.footerBar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,rgba(6,16,27,0),rgba(6,16,27,.96) 30%);padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.footerInner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.badge{font-size:12px;color:#062235;background:linear-gradient(135deg,var(--cyan),#9af7ff);padding:4px 8px;border-radius:999px}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.ruleHint{margin-top:10px;border:1px solid rgba(75,220,255,.24);background:rgba(75,220,255,.08);border-radius:14px;padding:11px 12px;color:#dff8ff;font-size:13px;line-height:1.65}
+.quickNote{font-size:12px;color:#9bd4ec;line-height:1.55;margin-top:7px}
+.importGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.importActions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.importActions button{font-size:13px;padding:10px;border-radius:14px;box-shadow:none}
+.dropzone{border:1px dashed rgba(139,222,255,.42);background:rgba(75,220,255,.07);border-radius:16px;padding:12px;line-height:1.65;color:#dff8ff}
+.dropzone strong{display:block;color:#fff;margin-bottom:4px}
+.dropzone input{margin-top:8px;padding:10px;background:#061827}
+#selectedFileName{font-size:12px;color:#9bd4ec;margin-top:6px;word-break:break-all}
+#importMessage{display:none;border-radius:16px;padding:12px;margin-top:10px;line-height:1.65;font-size:13px;white-space:pre-wrap}
+#importMessage.show{display:block}#importMessage.ok{background:#0fb98122;border:1px solid #0fb98188;color:#ddfff4}#importMessage.warn{background:#ffd16622;border:1px solid #ffd16699;color:#fff6d8}#importMessage.err{background:#ef5b7522;border:1px solid #ef5b7588;color:#ffe4ea}
+@media(max-width:760px){.importGrid,.importActions{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.filter{grid-template-columns:1fr}.item{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}.nav{display:grid;grid-template-columns:1fr 1fr}.footerInner{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>外勤回報彙整</h1>
+  <p>獨立彙整外勤架設回報，可查詢、修正與匯出成果。</p>
+  <nav class="nav">
+    <a href="/">首頁</a>
+    <a href="/field-report">填寫回報</a>
+    <a class="on" href="/field-summary">回報彙整</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="filter">
+      <div><label>月份</label><select id="monthFilter"><option value="">全部</option></select></div>
+      <div><label>機台</label><select id="deviceFilter"><option value="">全部</option></select></div>
+      <div><label>關鍵字</label><input id="keyword" placeholder="場次、地點、路燈、回報人"></div>
+      <button id="btnReload" type="button">重新讀取</button>
+    </div>
+    <div class="tools">
+      <a class="btn" href="/api/export/excel" target="_blank">匯出全部 Excel</a>
+      <a class="btn btnSec" href="/api/field-reports" target="_blank">查看 JSON</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge">管理</span> Excel 批次匯入 / 匯出樣板</h2>
+    <div class="ruleHint">
+      匯入與匯出採同一份「執行成果資料」格式。此功能設於「回報彙整」，批次匯入時會先做防呆檢核；同一執行場次會覆蓋既有回報，不會刪除其他場次資料。告示牌與設備距離建議 100–300 公尺，超出區間會提醒但不阻擋匯入。
+    </div>
+    <div class="importGrid">
+      <div>
+        <label>管理者 Token</label>
+        <input id="adminToken" type="password" placeholder="輸入 Zeabur ADMIN_TOKEN">
+        <p class="quickNote">僅批次匯入需要。匯出與下載樣板不需要 Token。</p>
+      </div>
+      <div class="dropzone" id="excelDrop">
+        <strong>選擇 Excel 匯入檔</strong>
+        支援 .xlsx / .xls，工作表名稱請使用「執行成果資料」。
+        <input id="excelImportFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+        <div id="selectedFileName">尚未選擇檔案</div>
+      </div>
+    </div>
+    <div class="importActions">
+      <button class="btnSec" type="button" id="btnTemplateExcel">下載輸入樣板</button>
+      <button class="btnSec" type="button" id="btnExportExcelAll">匯出目前資料</button>
+      <button class="btnMain" type="button" id="btnImportExcel">批次匯入 Excel</button>
+    </div>
+    <div id="importMessage"></div>
+  </section>
+
+  <section class="card">
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="footerBar">
+  <div class="footerInner">
+    <a class="btn btnSec" href="/">返回首頁</a>
+    <a class="btn" href="/field-report">新增回報</a>
+  </div>
+</div>
+
+<script>
+let REPORTS = [];
+const $ = q => document.querySelector(q);
+
+function setImportMsg(text, status=true){
+  const box = document.querySelector("#importMessage");
+  if(!box) return;
+  const cls = status === "warn" ? "warn" : (status ? "ok" : "err");
+  box.textContent = text;
+  box.className = `show ${cls}`;
+}
+function saveAdminToken(){
+  const el = document.querySelector("#adminToken");
+  if(el) localStorage.setItem("fieldReportAdminToken", el.value.trim());
+}
+function loadAdminToken(){
+  const el = document.querySelector("#adminToken");
+  if(el) el.value = localStorage.getItem("fieldReportAdminToken") || "";
+}
+function updateSelectedFileName(){
+  const input = document.querySelector("#excelImportFile");
+  const name = document.querySelector("#selectedFileName");
+  if(name) name.textContent = input && input.files && input.files[0] ? input.files[0].name : "尚未選擇檔案";
+}
+function downloadImportTemplate(){
+  window.open("/api/field-report/import-template", "_blank");
+}
+function exportAllReports(){
+  window.open("/api/export/excel", "_blank");
+}
+async function importExcelBatch(){
+  const input = document.querySelector("#excelImportFile");
+  const file = input && input.files ? input.files[0] : null;
+  const token = (document.querySelector("#adminToken")?.value || "").trim();
+  if(!file) return setImportMsg("請先選擇要匯入的 Excel 檔。", false);
+  if(!token) return setImportMsg("請輸入 ADMIN_TOKEN 後再匯入。", false);
+  saveAdminToken();
+  const btn = document.querySelector("#btnImportExcel");
+  const old = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "匯入中..."; }
+  try{
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/import/field-reports/excel", {
+      method:"POST",
+      headers:{"x-admin-token": token},
+      body:fd
+    });
+    const json = await res.json().catch(()=>({ok:false,message:"伺服器回傳格式異常"}));
+    if(!res.ok || !json.ok){
+      const issueText = Array.isArray(json.issues) && json.issues.length
+        ? "\n" + json.issues.slice(0,12).map(x => `第 ${x.row} 列：${x.message}`).join("\n")
+        : "";
+      throw new Error((json.message || "匯入失敗") + issueText);
+    }
+    const warnings = Array.isArray(json.warnings) ? json.warnings : [];
+    const shownWarnings = warnings.slice(0, 12).map(x => {
+      const clean = String(x.message || "").replace(/^第\s*\d+\s*列[:：]\s*/, "");
+      return `第 ${x.row} 列：${clean}`;
+    });
+    const moreWarnings = Number(json.warningCount || warnings.length) > 12 ? `\n另有 ${Number(json.warningCount || warnings.length) - 12} 筆提醒未列出。` : "";
+    const warningText = warnings.length ? `\n\n距離提醒（不影響匯入）：\n${shownWarnings.join("\n")}${moreWarnings}` : "";
+    setImportMsg(`${json.message}\n目前累計外勤回報：${json.summary?.fieldReportCount ?? "-"} 筆。${warningText}`, warnings.length ? "warn" : true);
+    await load();
+  }catch(err){
+    setImportMsg(err.message, false);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = old || "批次匯入 Excel"; }
+  }
+}
+const fmtDate = v => v ? new Date(v).toLocaleString("zh-TW") : "-";
+function monthOf(r){ return r.month || (r.dateISO ? Number(String(r.dateISO).slice(5,7)) : ""); }
+function renderFilters(){
+  const months = [...new Set(REPORTS.map(monthOf).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  $("#monthFilter").innerHTML = '<option value="">全部</option>' + months.map(m=>`<option value="${m}">${m}月</option>`).join("");
+  const devices = [...new Set(REPORTS.map(r=>r.deviceId).filter(Boolean))].sort();
+  $("#deviceFilter").innerHTML = '<option value="">全部</option>' + devices.map(d=>`<option value="${d}">${d}</option>`).join("");
+}
+function filtered(){
+  const m = $("#monthFilter").value;
+  const d = $("#deviceFilter").value;
+  const k = $("#keyword").value.trim().toUpperCase();
+  return REPORTS.filter(r=>{
+    if(m && String(monthOf(r)) !== String(m)) return false;
+    if(d && r.deviceId !== d) return false;
+    if(k){
+      const hay = [r.sessionNo,r.dutyAddress,r.signAddress,r.lampNo,r.submitter,r.note,r.deviceId].join(" ").toUpperCase();
+      if(!hay.includes(k)) return false;
+    }
+    return true;
+  });
+}
+function renderKpis(){
+  const rows = filtered();
+  const today = new Date().toISOString().slice(0,10);
+  const todayCount = REPORTS.filter(r=>r.dateISO===today).length;
+  const devices = new Set(REPORTS.map(r=>r.deviceId).filter(Boolean)).size;
+  const last = REPORTS.map(r=>r.submittedAt).filter(Boolean).sort().pop();
+  $("#kpis").innerHTML = [
+    ["回報筆數", rows.length],
+    ["今日回報", todayCount],
+    ["機台數", devices],
+    ["最新更新", last ? fmtDate(last) : "-"]
+  ].map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+}
+function renderList(){
+  const rows = filtered().sort((a,b)=>String(b.submittedAt||"").localeCompare(String(a.submittedAt||"")));
+  $("#list").innerHTML = rows.map(r=>`
+    <article class="item">
+      <div>
+        <h3>${r.sessionNo || "-"}</h3>
+        <div class="meta">${r.reportDate || r.dateISO || "-"}｜${r.deviceId || "-"}｜${r.calibrationValue ?? "-"}｜${r.distanceMeters ?? "-"}m</div>
+        <div class="meta">送出：${fmtDate(r.submittedAt)}</div>
+      </div>
+      <div class="addr">
+        執勤：${r.dutyAddress || "-"}<br>
+        告示牌：${r.signAddress || "-"}｜路燈 ${r.lampNo || "-"}
+      </div>
+      <div class="actions">
+        <a class="btn btnSec" href="/field-report?sessionNo=${encodeURIComponent(r.sessionNo || "")}">修正</a>
+        <a class="btn" href="/api/field-report/result-excel/${encodeURIComponent(r.sessionNo || "")}" target="_blank">Excel</a>
+      </div>
+    </article>
+  `).join("") || '<div class="empty">目前沒有符合條件的回報資料。</div>';
+}
+function render(){ renderKpis(); renderList(); }
+async function load(){
+  $("#list").innerHTML = '<div class="empty">讀取中...</div>';
+  const res = await fetch("/api/field-reports", {cache:"no-store"});
+  const json = await res.json();
+  REPORTS = json.reports || [];
+  renderFilters();
+  render();
+}
+["monthFilter","deviceFilter","keyword"].forEach(id=>document.addEventListener("input",e=>{ if(e.target && e.target.id===id) render(); }));
+$("#btnReload").onclick = load;
+if(document.querySelector("#btnTemplateExcel")) document.querySelector("#btnTemplateExcel").onclick = downloadImportTemplate;
+if(document.querySelector("#btnExportExcelAll")) document.querySelector("#btnExportExcelAll").onclick = exportAllReports;
+if(document.querySelector("#btnImportExcel")) document.querySelector("#btnImportExcel").onclick = importExcelBatch;
+if(document.querySelector("#excelImportFile")) document.querySelector("#excelImportFile").addEventListener("change", updateSelectedFileName);
+if(document.querySelector("#adminToken")) document.querySelector("#adminToken").addEventListener("input", saveAdminToken);
+loadAdminToken();
+load().catch(err=>{$("#list").innerHTML = `<div class="empty">${err.message}</div>`});
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(()=>{}));
+</script>
+</body>
+</html>

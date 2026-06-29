@@ -1,0 +1,30 @@
+{
+  "name": "外勤回報彙整系統",
+  "short_name": "外勤彙整",
+  "description": "外勤架設回報、彙整查詢、資料修正與 Excel 報表系統",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#061421",
+  "theme_color": "#1769e0",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "lang": "zh-Hant"
+}
